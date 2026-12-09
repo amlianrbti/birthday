@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selamat ulang tahun!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <main id="app"></main>
+  <script>
+    const CONFIG = {
+      nama: "Eliot Liaw Liow",
+      email: "nurbaetiamelia204@gmail.com",
+      foto: "images/elia.jpeg", // taruh foto di folder yang sama
+      ucapan: "YAY SELAMAT 20 BOS. Doa nya lu selalu sehat, dimudahkan mencapai tujuan, menjadi streamer handal, pupi lancar, selalu dikelilingi orang baik, dan makin jago dah main valo nya xixixi."
+    };
+    const KATALOG = {
+      "Makeup or Skincare": { ikon: "💄", brand: ["Wardah", "Somethinc", "Timephoria", "Skin1004", "Rose All Day", "Glad2Glow", "Judydoll", "Make Over", "COSRX", "Maybelline"] },
+      "Top or Bottom": { ikon: "👚", brand: ["Uniqlo", "Max", "Matahari", "This is April", "Executive"] },
+      "Other": { ikon: "🎒", brand: ["The Body Shop", "Vaseline", "Locknlock", "Verites", "Makarizo"] }
+    };
+
+    const app = document.getElementById("app");
+    let pilih = {};
+
+    const esc = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+    // ====== HELPER UI ======
+    function layar(html) {
+      app.innerHTML = html;
+      app.classList.remove("pop");
+      void app.offsetWidth;
+      app.classList.add("pop");
+    }
+
+    function tombol(teks, aksi, kelas = "") {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn " + kelas;
+      b.textContent = teks;
+      b.onclick = aksi;
+
+      if (kelas === "alt") {
+        b.className = "back";
+        b.textContent = "← " + teks;
+        app.prepend(b);
+      } else {
+        app.append(b);
+      }
+    }
+
+    function kotak(list, aksi) {
+      const g = document.createElement("div");
+      g.className = "grid";
+
+      list.forEach((x) => {
+        const b = document.createElement("button");
+        b.className = "item";
+        b.innerHTML =
+          (x.img
+            ? `<img src="${esc(x.img)}" alt="">`
+            : `<span>${x.ikon || "🎁"}</span>`) + esc(x.nama);
+        b.onclick = () => aksi(x);
+        g.append(b);
+      });
+
+      app.append(g);
+    }
+
+    // ====== ALUR HALAMAN ======
+    function ultah() {
+      layar(`
+        <img class="foto" src="${esc(CONFIG.foto)}" alt="Foto ${esc(CONFIG.nama)}">
+        <h1>Happy birthday, ${esc(CONFIG.nama)}! 🎂</h1>
+        <p>${esc(CONFIG.ucapan)}</p>
+      `);
+      tombol("Next", maaf);
+    }
+
+    function maaf() {
+      layar(`
+        <h1>Somry yh Boz 🥺</h1>
+        <p>Sorry boz baru inget mau kasih ini heheheh (sekalian bikin porto gueh)</p>
+      `);
+      tombol("Next", tawaran);
+      tombol("Kembali", ultah, "alt");
+    }
+
+    function tawaran() {
+      layar(`
+        <h1>Simple gift buat luhk 🎁</h1>
+        <p>Pick ya boz mau gift apa (jujur gue bingung lu lagi butuh apa nyak yang berguna) jadi pilih sendiri aja boz yang lagi lu butuhin agar gift ini bergunoy.</p>
+      `);
+      tombol("Yuk pilih", kategori);
+      tombol("Kembali", maaf, "alt");
+    }
+
+    function kategori() {
+      pilih = {};
+      layar(`<h1>Pilih Boz Mau Kategori Apa</h1>`);
+
+      const daftarKategori = Object.entries(KATALOG).map(([nama, v]) => ({
+        nama,
+        ikon: v.ikon
+      }));
+
+      kotak(daftarKategori, (x) => {
+        pilih.kategori = x.nama;
+        brand();
+      });
+
+      tombol("Kembali", tawaran, "alt");
+    }
+
+    function brand() {
+      layar(`<h1>Mau brand apa nih?</h1>`);
+
+      const daftarBrand = KATALOG[pilih.kategori].brand.map((n) => ({
+        nama: n,
+        ikon: "🏷️"
+      }));
+
+      kotak(daftarBrand, (x) => {
+        pilih.brand = x.nama;
+        detail(brand);
+      });
+
+      tombol("Brand lain (tulis sendiri)", custom);
+      tombol("Kembali", kategori, "alt");
+    }
+
+    function custom() {
+      layar(`
+        <h1>Gue Mau Brand ini Boz</h1>
+        <input id="b" placeholder="Nama brand" aria-label="Nama brand">
+      `);
+
+      tombol("Lanjut", () => {
+        const v = document.getElementById("b").value.trim();
+        if (!v) return alert("Isi nama brand dulu nyak");
+        pilih.brand = v;
+        detail(custom);
+      });
+
+      tombol("Kembali", brand, "alt");
+    }
+
+    function detail(balik) {
+      layar(`
+        <h1>${esc(pilih.brand)}</h1>
+        <label>
+          Link produk (Shopee, Tokopedia, dll)
+          <input id="l" placeholder="https://...">
+        </label>
+        <label>
+          Ukuran, warna, shade, atau info lain
+          <textarea id="u" rows="2"></textarea>
+        </label>
+        <label>
+          Kalau habis, produk alternatifnya apa? (detail dan link produk)
+          <textarea id="a" rows="2"></textarea>
+        </label>
+      `);
+
+      tombol("Yakin yak pilih ini", () => {
+        const isi = (id) => document.getElementById(id).value.trim();
+        const link = (isi("l").match(/https?:\/\/\S+/i) || [])[0];
+
+        if (!link) {
+          return alert("Tempel link produknya dulu nyak boz (diawali https://)");
+        }
+        if (!isi("u") || !isi("a")) {
+          return alert("Info produk dan alternatifnya diisi juga nyak (tulis - kalau gaks ada)");
+        }
+
+        Object.assign(pilih, {
+          link,
+          info: isi("u"),
+          alternatif: isi("a")
+        });
+
+        if (confirm("Fix ye? Cus kirim.")) {
+          kirim();
+        }
+      });
+
+      tombol("Ganti kategori", kategori, "ganti");
+      tombol("Kembali", balik, "alt");
+    }
+
+    // ====== KIRIM DATA ======
+    async function kirim() {
+      const data = {
+        Nama: CONFIG.nama,
+        Kategori: pilih.kategori,
+        Brand: pilih.brand,
+        Link: pilih.link,
+        Info: pilih.info,
+        Alternatif: pilih.alternatif,
+        Waktu: new Date().toLocaleString("id-ID")
+      };
+
+      const struk = Object.entries(data)
+        .map(([k, v]) => `<p><b>${k}:</b> ${esc(v)}</p>`)
+        .join("");
+
+      layar(`<h1>Mengirim…</h1>`);
+
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/" + CONFIG.email, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            _subject: "Struk hadiah ultah " + CONFIG.nama,
+            _template: "table",
+            ...data
+          })
+        });
+
+        const hasil = await res.json();
+        if (String(hasil.success) !== "true") {
+          throw new Error(hasil.message);
+        }
+
+        layar(`
+          <h1>Terkirim!</h1>
+          <div class="struk">${struk}</div>
+        `);
+        pesta();
+      } catch (e) {
+        layar(`
+          <h1>Belum terkirim</h1>
+          <p>Cek internet lalu coba lagi, atau screenshot struk ini dan kirim ke aku.</p>
+          <p><small>Pesan error: ${esc(e.message || "tidak diketahui")}</small></p>
+          <div class="struk">${struk}</div>
+        `);
+        tombol("Coba kirim lagi", kirim);
+        tombol("Ganti kategori", kategori, "ganti");
+      }
+    }
+
+    // ====== CONFETTI ======
+    const c = document.getElementById("c");
+    const g = c.getContext("2d");
+    let keping = [];
+    let jalan = false;
+
+    function pesta() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      c.width = innerWidth;
+      c.height = innerHeight;
+
+      const warna = ["#ff5d8f", "#ffd23f", "#3ddc97", "#4cc9f0", "#b388ff"];
+
+      for (let i = 0; i < 220; i++) {
+        const arah = i % 2 ? 1 : -1;
+        keping.push({
+          x: arah === 1 ? 0 : c.width,
+          y: c.height * 0.7,
+          vx: arah * (2 + (Math.random() * c.width) / 70),
+          vy: -6 - Math.random() * 13,
+          r: Math.random() * 6.28,
+          w: warna[i % 5]
+        });
+      }
+
+      if (!jalan) {
+        jalan = true;
+        gambar();
+      }
+    }
+
+    function gambar() {
+      g.clearRect(0, 0, c.width, c.height);
+
+      keping.forEach((k) => {
+        k.x += k.vx;
+        k.y += k.vy;
+        k.vx *= 0.98;
+        k.vy = Math.min(k.vy + 0.3, 4);
+        k.r += 0.15;
+
+        g.save();
+        g.translate(k.x, k.y);
+        g.rotate(k.r);
+        g.fillStyle = k.w;
+        g.fillRect(-5, -3, 10, 6);
+        g.restore();
+      });
+
+      keping = keping.filter((k) => k.y < c.height + 20);
+
+      if (keping.length) {
+        requestAnimationFrame(gambar);
+      } else {
+        jalan = false;
+      }
+    }
+
+    // ====== MULAI: CONFETTI DULU, LALU POP-UP ======
+    app.style.visibility = "hidden";
+    pesta();
+    setTimeout(() => {
+      app.style.visibility = "";
+      ultah();
+    }, 900);
+  </script>
+</body>
+</html>

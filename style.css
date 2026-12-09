@@ -1,0 +1,149 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Baloo 2', sans-serif;
+    background: #fff5f7;
+    color: #2b1d52;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9;
+}
+
+main {
+    background: #fff;
+    width: min(440px, 100%);
+    border-radius: 28px;
+    padding: 24px;
+    text-align: center;
+    border-bottom: 10px solid #ff5d8f;
+}
+
+main.pop {
+    animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes pop {
+    from {
+    transform: scale(0.5);
+    opacity: 0;
+    }
+}
+
+h1 {
+    font-size: 1.8rem;
+    line-height: 1.15;
+    margin-bottom: 10px;
+}
+
+p {
+    margin-bottom: 12px;
+}
+
+.foto {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 6px solid #fdf2f4;
+    margin-bottom: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.item {
+    background: #f1edff;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 14px 8px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.item:hover {
+    border-color: #ff5d8f;
+}
+
+.item span {
+    display: block;
+    font-size: 2.2rem;
+}
+
+.item img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.btn {
+    width: 100%;
+    border: 0;
+    border-radius: 99px;
+    padding: 11px;
+    margin-top: 8px;
+    font: 800 1rem 'Baloo 2', sans-serif;
+    background: #ff5d8f;
+    color: #2b1d52;
+    cursor: pointer;
+}
+
+.btn.ganti {
+    background: #f1edff;
+}
+
+.back {
+    display: block;
+    border: 0;
+    background: #f1edff;
+    color: inherit;
+    font: 800 0.95rem 'Baloo 2', sans-serif;
+    border-radius: 99px;
+    padding: 6px 14px;
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+input,
+textarea {
+    width: 100%;
+    font: inherit;
+    padding: 10px;
+    border: 2px solid #cfc5f5;
+    border-radius: 12px;
+    margin: 4px 0 10px;
+}
+
+label {
+    display: block;
+    text-align: left;
+}
+
+.struk {
+    text-align: left;
+    border: 2px dashed #3b2a78;
+    padding: 14px;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+:focus-visible {
+    outline: 3px solid #3b2a78;
+}
